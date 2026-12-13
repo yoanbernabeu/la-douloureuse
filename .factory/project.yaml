@@ -1,0 +1,53 @@
+# .factory/project.yaml: what the squad needs to know about this repo.
+
+# --- The project --------------------------------------------------------------
+repo: yoanbernabeu/la-douloureuse
+product: La Douloureuse
+context: |
+  La Douloureuse splits a bill: users add participants and expenses (who paid,
+  shared among whom), and the app shows each person's balance and the minimal
+  list of reimbursements. It is a small static Astro app (TypeScript strict),
+  deployed to GitHub Pages, with no backend: state lives in localStorage.
+  All business logic is pure TypeScript in src/lib/ (amounts in integer cents);
+  src/scripts/app.ts only wires the DOM to it. Money must always add up to the
+  cent. It is a demo project for an agentic software factory, not a maintained
+  product. The UI is in French.
+
+# --- You ----------------------------------------------------------------------
+owner: Yoan
+language: French
+timezone: Europe/Paris
+bot_prefix: ""
+
+# --- The agents ---------------------------------------------------------------
+agent: claude
+model: claude-opus-5-5
+
+# --- The code -----------------------------------------------------------------
+paths:
+  specs: specs/
+  tests: tests/
+  protected:
+    - .github/
+    - .factory/
+
+commands:
+  install: pnpm install --frozen-lockfile
+  check: pnpm check
+  test: pnpm test
+  build: pnpm build
+
+test_framework: Vitest
+toolchain:
+  node: 24
+
+# --- Shipping -----------------------------------------------------------------
+release:
+  branch: main
+  merge: rebase
+  deploy: |
+    Pushing a vX.Y.Z tag runs the "Deploy to GitHub Pages" workflow (.github/workflows/deploy.yml).
+  url: "https://yoanbernabeu.github.io/la-douloureuse/"
+
+# --- Inputs -------------------------------------------------------------------
+support_label: support
