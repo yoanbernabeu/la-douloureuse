@@ -6,8 +6,7 @@
 > [Orca](https://www.onorca.dev) et propulsés par Claude, font évoluer cette app
 > de bout en bout, de la discovery jusqu'à la release.
 >
-> Les issues `support`, les bugs et le backlog sont **volontairement mis en scène**
-> pour les besoins de la démo. N'utilisez pas cette app pour de vrais comptes entre amis 😉
+> N'utilisez pas cette app pour de vrais comptes entre amis 😉
 
 ## L'app
 
