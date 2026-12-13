@@ -1,0 +1,35 @@
+name: Support
+description: Un souci avec La Douloureuse ? Racontez-nous ce qui s'est passé.
+title: "[Support] "
+labels: [support]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de nous écrire ! Décrivez le problème avec vos mots, sans jargon.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Que s'est-il passé ?
+      description: Décrivez ce que vous avez vu.
+      placeholder: "Ex. : le remboursement affiché ne correspond pas à ce que j'avais calculé."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qu'attendiez-vous ?
+      description: Ce que vous pensiez voir à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      description: Facultatif. Les participants, les dépenses saisies, dans l'ordre.
+      placeholder: |
+        1. J'ajoute Alice, Bob et Chloé
+        2. J'ajoute une dépense de …
+        3. …
+    validations:
+      required: false
