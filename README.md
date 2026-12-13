@@ -33,8 +33,9 @@ Quelques règles du jeu :
 - **Un humain intervient quand c'est nécessaire**, selon des règles explicites et versionnées, pas au hasard.
 - **Tout passe par GitHub** : issues, labels, pull requests, Actions.
 
-Le détail de la mise en place (Orca headless sur un VPS, les bots, les automations)
-fera l'objet d'un article de blog et d'une vidéo YouTube sur [yoandev.co](https://yoandev.co).
+La factory est montée avec le kit open source
+[agentic-squad](https://github.com/yoanbernabeu/agentic-squad) : Orca headless sur un
+serveur, les bots, les automations. Plus d'infos sur [yoandev.co](https://yoandev.co).
 
 ## Statut
 
