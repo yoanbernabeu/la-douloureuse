@@ -40,3 +40,15 @@ fera l'objet d'un article de blog et d'une vidéo YouTube sur [yoandev.co](https
 ## Statut
 
 🚧 En construction.
+
+## Développement local
+
+Prérequis : Node 24 (voir `.nvmrc`) et pnpm 9.
+
+```sh
+pnpm install
+pnpm dev      # serveur de dev sur http://localhost:4321/la-douloureuse/
+pnpm test     # tests Vitest
+pnpm check    # vérification des types
+pnpm build    # build statique dans dist/
+```
