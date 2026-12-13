@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const issueUrl =
+  'https://github.com/yoanbernabeu/la-douloureuse/issues/new?template=support.yml';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Partagez une addition entre amis : qui a payé quoi, et qui doit combien à qui." />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <title>La Douloureuse</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>La Douloureuse <span aria-hidden="true">🧾</span></h1>
+      <p class="tagline">Qui a payé quoi, et qui doit combien à qui.</p>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="participants-title">
+        <h2 id="participants-title">Participants</h2>
+        <form id="participant-form" class="inline-form">
+          <label class="visually-hidden" for="participant-name">Nom du participant</label>
+          <input id="participant-name" name="name" type="text" placeholder="Prénom" maxlength="40" autocomplete="off" required />
+          <button type="submit">Ajouter</button>
+        </form>
+        <ul id="participant-list" class="chips"></ul>
+        <p id="participants-empty" class="empty">Ajoutez au moins deux personnes pour commencer.</p>
+      </section>
+
+      <section class="card" aria-labelledby="expenses-title">
+        <h2 id="expenses-title">Dépenses</h2>
+        <form id="expense-form" class="expense-form">
+          <div class="field">
+            <label for="expense-label">Libellé</label>
+            <input id="expense-label" name="label" type="text" placeholder="Resto, courses, essence…" maxlength="60" required />
+          </div>
+          <div class="field">
+            <label for="expense-amount">Montant (€)</label>
+            <input id="expense-amount" name="amount" type="text" inputmode="decimal" placeholder="30,00" required />
+          </div>
+          <div class="field">
+            <label for="expense-payer">Payé par</label>
+            <select id="expense-payer" name="payer" required></select>
+          </div>
+          <fieldset class="field">
+            <legend>Partagé entre</legend>
+            <div id="expense-participants" class="checkboxes"></div>
+          </fieldset>
+          <p id="expense-error" class="error" role="alert"></p>
+          <button type="submit">Ajouter la dépense</button>
+        </form>
+        <ul id="expense-list" class="expense-list"></ul>
+        <p id="expenses-empty" class="empty">Aucune dépense pour l'instant.</p>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="balances-title">
+          <h2 id="balances-title">Soldes</h2>
+          <ul id="balance-list" class="rows"></ul>
+          <p id="balances-empty" class="empty">Rien à afficher.</p>
+        </section>
+
+        <section class="card" aria-labelledby="settlements-title">
+          <h2 id="settlements-title">Remboursements</h2>
+          <ul id="settlement-list" class="rows"></ul>
+          <p id="settlements-empty" class="empty">Tout le monde est quitte.</p>
+        </section>
+      </div>
+
+      <div class="reset">
+        <button id="reset-button" type="button" class="danger">Tout effacer</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href={issueUrl} target="_blank" rel="noopener">Signaler un problème</a></p>
+      <p>La Douloureuse est un projet de démonstration : ne l'utilisez pas pour de vrais comptes.</p>
+    </footer>
+
+    <script>
+      import { mountApp } from '../scripts/app';
+      mountApp();
+    </script>
+  </body>
+</html>
