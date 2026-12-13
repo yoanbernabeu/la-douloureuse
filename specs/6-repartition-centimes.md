@@ -31,7 +31,7 @@ Pour une dépense de `A` centimes partagée entre `n ≥ 1` participants (`parti
 2. Chaque participant reçoit une part de base de `q` centimes.
 3. Les `r` centimes restants vont, à raison de **+1 centime chacun**, aux `r` **premiers participants de `participantIds`, dans l'ordre de la liste, en sautant le payeur**.
 
-Comme `r ≤ n − 1` et qu'il y a au moins `n − 1` participants autres que le payeur, le payeur ne reçoit jamais de centime supplémentaire : sa part vaut toujours `q`.
+Comme `r ≤ n − 1` et qu'il y a au moins `n − 1` participants autres que le payeur, le payeur ne reçoit jamais de centime supplémentaire dans **sa propre** dépense : sa part y vaut toujours `q`. Il peut en revanche en recevoir dans la dépense d'un autre à laquelle il participe.
 
 Interface attendue : `splitEqually(amountCents, participantIds, payerId?)`. Le troisième argument est optionnel. Sans lui (ou si le payeur ne fait pas partie de `participantIds`), les `r` centimes vont simplement aux `r` premiers participants de la liste. `computeBalances` passe `expense.payerId`.
 
@@ -40,7 +40,7 @@ Pourquoi cette règle :
 - **Stable et déterministe** : elle ne dépend que de `amountCents`, de l'ordre de `participantIds` et de `payerId`, trois données stockées dans la dépense. Pas d'aléatoire, pas d'horloge, pas de dépendance à l'ordre des autres dépenses. Même dépense, même répartition, à chaque calcul.
 - **Simple** : une division, un reste, un parcours de liste.
 - **Conforme aux attentes des tickets** : le payeur récupère 6667 c sur 10000 c à 3 (#2), et quelqu'un d'autre paie 334 c sur 1000 c à 3 (#4).
-- **Impact minimal sur les comptes existants** : la part du payeur reste `q`, comme aujourd'hui, donc **le solde du payeur ne change pas** ; seuls certains autres participants voient leur dette augmenter de 1 centime par dépense non divisible.
+- **Impact minimal sur les comptes existants** : la part du payeur dans **sa propre** dépense reste `q = floor(A/n)`, comme aujourd'hui ; pour une dépense isolée, son solde reste donc `A − q` (CA17). Dans un compte à plusieurs dépenses, le solde de n'importe quel participant, payeurs compris, peut baisser de 1 centime par dépense d'un autre où il reçoit un centime restant (sur CA14, `p1` passe de 7580 à 7579 et `p2` de 2130 à 2128).
 
 Dépendance à l'ordre : oui, la répartition dépend de l'ordre de `participantIds`. Dans l'interface, cet ordre est celui des cases cochées, c'est-à-dire l'ordre d'ajout des participants dans le groupe ([`src/scripts/app.ts` L114-L125 et L217-L219](https://github.com/yoanbernabeu/la-douloureuse/blob/15d6923618cad98cf2fc81ca7e235a470cfd7974/src/scripts/app.ts#L114-L125)). Cet ordre est enregistré avec la dépense, donc la répartition d'une dépense ne change pas d'un affichage à l'autre. Elle ne peut changer que si la dépense elle-même change (par exemple un participant retiré par `removeParticipant`, qui recalcule naturellement les parts sur les participants restants).
 
@@ -125,7 +125,7 @@ Notation : les participants sont identifiés par leur `id` (`alice`, `bob`, `chl
   - 4550 c payée par `p2` (parts : 650 chacun),
   - 2399 c payée par `p3` (parts : `p1`, `p2`, `p4`, `p5`, `p6` 343, `p3` et `p7` 342),
 - Quand on calcule les soldes,
-- Alors ils sont exactement `{ p1: 7579, p2: 2128, p3: -22, p4: -2422, p5: -2422, p6: -2421, p7: -2420 }`, et leur somme vaut 0 (aujourd'hui elle vaut 9),
+- Alors ils sont exactement `{ p1: 7579, p2: 2128, p3: -22, p4: -2422, p5: -2422, p6: -2421, p7: -2420 }`, et leur somme vaut 0 (aujourd'hui ils valent `{ p1: 7580, p2: 2130, p3: -21, p4: -2420, p5: -2420, p6: -2420, p7: -2420 }`, de somme 9 : les payeurs `p1`, `p2` et `p3` perdent eux aussi 1 ou 2 centimes, reçus comme centimes restants dans les dépenses des autres),
 - Et le total des remboursements de `computeSettlements` vaut 9707 c, soit la somme des soldes positifs.
 
 **CA15 : la somme des soldes est nulle pour tout jeu de dépenses**
@@ -140,7 +140,7 @@ Notation : les participants sont identifiés par leur `id` (`alice`, `bob`, `chl
 - Et la somme des montants des remboursements est égale à la somme des soldes positifs,
 - Et chaque montant de remboursement est un entier strictement positif.
 
-**CA17 : le solde du payeur ne change pas par rapport au comportement actuel**
+**CA17 : pour une dépense isolée, le solde du payeur ne change pas par rapport au comportement actuel**
 - Étant donné une seule dépense de `A` c payée par un participant qui fait partie des `n` participants de la dépense,
 - Quand on calcule les soldes,
 - Alors le solde du payeur vaut `A − Math.floor(A / n)` (par exemple 6667 pour 10000 c à 3, 667 pour 1000 c à 3).
@@ -185,7 +185,7 @@ CA1, CA2, CA5, CA6, CA15 et CA16 se vérifient par un balayage déterministe éc
 
 **Dépendances** : aucune nouvelle dépendance, ni de runtime ni de développement.
 
-**Effet visible pour les utilisateurs** : à la première ouverture après déploiement, les soldes et remboursements des comptes en cours sont recalculés avec la nouvelle règle. Le solde des payeurs ne change pas (CA17) ; certains autres participants voient leur dette augmenter de 1 centime par dépense non divisible où ils reçoivent un centime restant (par exemple 9 centimes répartis sur le cas de CA14). Les remboursements proposés soldent alors exactement les comptes. Aucun texte d'interface n'est ajouté pour le signaler (hors périmètre) ; la note de version peut le mentionner.
+**Effet visible pour les utilisateurs** : à la première ouverture après déploiement, les soldes et remboursements des comptes en cours sont recalculés avec la nouvelle règle. La part d'un payeur dans sa propre dépense reste `q = floor(A/n)` : pour une dépense isolée, son solde ne change pas (CA17). Dans un compte à plusieurs dépenses, le solde de n'importe quel participant, payeurs compris, peut baisser de 1 centime par dépense d'un autre où il reçoit un centime restant (par exemple 9 centimes répartis sur le cas de CA14, dont 1 pour le payeur `p1`, 2 pour le payeur `p2` et 1 pour le payeur `p3`). Les remboursements proposés soldent alors exactement les comptes. Aucun texte d'interface n'est ajouté pour le signaler (hors périmètre) ; la note de version peut le mentionner.
 
 ## Risques
 
@@ -198,7 +198,7 @@ Règles de `policy.yaml` (définitions de la factory, section `spec`) :
 
 Autres risques, sans règle associée :
 
-- Un utilisateur qui compare ses anciens soldes aux nouveaux peut s'étonner d'un écart de quelques centimes. Atténuation : le solde du payeur reste identique, seuls les débiteurs bougent, dans le sens qui rend les comptes justes.
+- Un utilisateur qui compare ses anciens soldes aux nouveaux peut s'étonner d'un écart de quelques centimes. Atténuation : l'écart est d'au plus 1 centime par dépense d'un autre où le participant reçoit un centime restant (pour une dépense isolée, le solde du payeur reste identique, CA17), dans le sens qui rend les comptes justes.
 - La répartition dépend de l'ordre de `participantIds`. Il est stocké avec la dépense, donc stable ; un futur changement qui réordonnerait cette liste (tri, édition d'une dépense) changerait la répartition de 1 centime. À garder en tête pour les évolutions futures.
 
 ## Questions ouvertes
