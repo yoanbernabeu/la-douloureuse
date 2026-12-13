@@ -77,6 +77,11 @@ const issueUrl = 'https://github.com/yoanbernabeu/la-douloureuse/issues/new';
       </div>
     </main>
 
+    <div id="undo-bar" class="undo-bar" hidden>
+      <p id="undo-message" class="undo-message" role="status" aria-live="polite"></p>
+      <button id="undo-button" type="button" class="undo-button">Annuler</button>
+    </div>
+
     <footer class="site-footer">
       <p><a href={issueUrl} target="_blank" rel="noopener">Signaler un problème</a></p>
       <p>La Douloureuse est un projet de démonstration : ne l'utilisez pas pour de vrais comptes.</p>
