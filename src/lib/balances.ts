@@ -19,7 +19,7 @@ export function computeBalances(
     if (expense.payerId in balances) {
       balances[expense.payerId] += expense.amountCents;
     }
-    const shares = splitEqually(expense.amountCents, expense.participantIds);
+    const shares = splitEqually(expense.amountCents, expense.participantIds, expense.payerId);
     for (const [id, share] of Object.entries(shares)) {
       if (id in balances) {
         balances[id] -= share;
