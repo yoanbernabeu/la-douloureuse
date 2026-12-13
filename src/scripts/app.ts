@@ -1,10 +1,15 @@
 import { computeBalances } from '../lib/balances';
 import { formatCents, parseEuros } from '../lib/money';
+import {
+  removeParticipantWithUndo,
+  undoRemoval,
+  UNDO_DELAY_MS,
+  type PendingRemoval,
+} from '../lib/removal';
 import { computeSettlements } from '../lib/settlements';
 import {
   deserializeState,
   emptyState,
-  removeParticipant,
   serializeState,
   type AppState,
 } from '../lib/state';
@@ -71,10 +76,48 @@ export function mountApp(): void {
   const settlementsEmpty = byId<HTMLParagraphElement>('settlements-empty');
   const resetButton = byId<HTMLButtonElement>('reset-button');
 
+  const undoBar = byId<HTMLDivElement>('undo-bar');
+  const undoMessage = byId<HTMLParagraphElement>('undo-message');
+  const undoButton = byId<HTMLButtonElement>('undo-button');
+
+  // The undo offer lives only in memory: it is lost on reload.
+  let pending: PendingRemoval | null = null;
+  let undoTimer: number | undefined;
+
+  function hideUndo(): void {
+    window.clearTimeout(undoTimer);
+    undoTimer = undefined;
+    pending = null;
+    const hadFocus = document.activeElement === undoButton;
+    undoBar.hidden = true;
+    undoMessage.textContent = '';
+    document.body.classList.remove('has-undo-bar');
+    if (hadFocus) participantName.focus();
+  }
+
+  function showUndo(offer: PendingRemoval): void {
+    window.clearTimeout(undoTimer);
+    pending = offer;
+    undoBar.hidden = false;
+    document.body.classList.add('has-undo-bar');
+    // Plain text only: the participant name is user input.
+    undoMessage.textContent = offer.message;
+    undoButton.focus();
+    undoTimer = window.setTimeout(hideUndo, UNDO_DELAY_MS);
+  }
+
+  /** Applies and saves a new state; any change cancels the current undo offer. */
   function update(next: AppState): void {
+    hideUndo();
     state = next;
     saveState(state);
     render();
+  }
+
+  function removeWithUndo(participantId: string): void {
+    const result = removeParticipantWithUndo(state, participantId, Date.now());
+    update(result.state);
+    if (result.pending) showUndo(result.pending);
   }
 
   function nameOf(id: string): string {
@@ -90,7 +133,7 @@ export function mountApp(): void {
         remove.type = 'button';
         remove.setAttribute('aria-label', `Retirer ${participant.name}`);
         remove.title = 'Retirer (supprime aussi les dépenses payées par cette personne)';
-        remove.addEventListener('click', () => update(removeParticipant(state, participant.id)));
+        remove.addEventListener('click', () => removeWithUndo(participant.id));
         item.append(remove);
         return item;
       }),
@@ -259,6 +302,13 @@ export function mountApp(): void {
     delete resetButton.dataset.confirm;
     resetButton.textContent = 'Tout effacer';
     update(emptyState());
+  });
+
+  undoButton.addEventListener('click', () => {
+    const restored = undoRemoval(pending, state, Date.now());
+    if (restored) update(restored);
+    else hideUndo();
+    participantName.focus();
   });
 
   render();
